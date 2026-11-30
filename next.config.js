@@ -3,4 +3,9 @@ const withNextra = require('nextra')({
   themeConfig: './theme.config.tsx',
 })
 
-module.exports = withNextra()
+module.exports = withNextra({
+  webpack(config, { dev }) {
+    if (!dev) config.cache = false;
+    return config;
+  },
+})
