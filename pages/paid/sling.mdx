@@ -1,47 +1,238 @@
 # Sling
 
-Tired of awkwardly stashing your gear where the sun doesn't shine? Say goodbye to uncomfortable weapon placements – embrace the convenience of our weapon sling!
-
-## Features
-
-- Easily customize sling locations through the user-friendly config or the optional, player-centric interface. Put your weapons exactly where you want them.
-
-- Standalone and hassle-free, will work on any server.
-
-- Bridge system for those using frameworks with ox_inventory, qb-inventory and ps-inventory support by default.
-
-- Enjoy synchronized weapon positions across players, complete with attachments, tints, and weapon variants.
-
-- Embrace the ease of auto-slinging weapons onto your back. Say hello to a more practical and comfortable way of carrying your arsenal.
+Carry your long guns and melee weapons on your body instead of in thin air. Weapons are slung automatically, synced to every player, and can be positioned per weapon with an in-game gizmo.
 
 Click [here](https://scullys-development.tebex.io/package/5068532) to purchase the escrowed version or [here](https://scullys-development.tebex.io/package/5100077) to purchase the source.
 
-## Installation Instructions
+---
 
-- Download the resource from [here](https://portal.cfx.re/assets/granted-assets).
+## Table of Contents
 
-- Unzip the resource, I personally use [7-Zip](https://www.7-zip.org/).
+1. [Features](#features)
+2. [Requirements](#requirements)
+3. [Installation](#installation)
+4. [Configuration](#configuration)
+5. [Positioning Weapons](#positioning-weapons)
+6. [Commands](#commands)
+7. [Events](#events)
+8. [Exports](#exports)
+9. [Locales](#locales)
+10. [Showcase](#showcase)
+11. [Support](#support)
 
-- Drag the resource into your `resources` folder.
+---
 
-- Add `setr scully:uniqueKvpId "change-me"` to your server.cfg and change the "change-me" to something unique (you may have already added this if you have my other resources) to prevent other servers saves from crossing into yours.
+## Features
 
-- Add `ensure scully_sling` to your `server.cfg` file.
+### Slinging
+
+- Weapons you carry are slung onto your body automatically and removed when you draw them.
+- Optional manual mode, where players sling the weapon in their hands with a command or keybind (standalone only).
+- Positions synced across all players, including attachments, tints and weapon variants.
+- Default positions per weapon group, plus unique positions per weapon.
+- Unique positions can change based on clothing, so a weapon can sit differently when wearing a specific vest.
+
+### Positioning Editor
+
+- In-game editor opened with `/sling`, listing every weapon grouped by category with search and filters.
+- Custom gizmo.
+- Live preview on your character while you edit, with an orbit camera you can drag and zoom.
+- Fine-tune with X / Y / Z fields, or drag the axis labels to scrub values.
+- Configurable presets and a curated list of attach bones.
+- Safe distance limit so weapons can't be placed away from the body.
+- Positions are saved per player and only change how that player carries their weapons.
+
+### Compatibility
+
+- Standalone, works on any server.
+- Bridges for `ox_inventory`, `qb-inventory`, `ps-inventory`, `qs-inventory`, `tgiann-inventory` and `jaksam_inventory`.
+- Works alongside `scully_holster`.
+
+---
+
+## Requirements
+
+- A FiveM server with **OneSync** enabled.
+- Server build set to the latest recommended build.
+
+The resource manifest declares:
+
+```lua
+dependencies {
+    '/server:25770',
+    '/onesync',
+    '/assetpacks'
+}
+```
+
+---
+
+## Installation
+
+1. Download the resource from your [FiveM Asset Grants](https://portal.cfx.re/assets/granted-assets).
+2. Extract `scully_sling` into your server's `resources` folder.
+3. Add a unique KVP id to your `server.cfg` so saved positions from other servers don't cross into yours (you may already have this from my other resources):
+
+   ```cfg
+   setr scully:uniqueKvpId "change-me"
+   ```
+
+4. Start the resource:
+
+   ```cfg
+   ensure scully_sling
+   ```
+
+5. If you use one of the supported inventories, set `UseBridge = true` in `config.lua`.
+6. Restart the server.
+
+---
+
+## Configuration
+
+All options are in `config.lua`.
+
+| Option | Description |
+| --- | --- |
+| `Locale` | Locale file to load from `locales/`. |
+| `LoadedEvent` | Event that refreshes the sling when a player loads in. Used by bridges, set it to your framework's load event. |
+| `UnloadEvent` | Event that clears the sling when a player unloads. Used by bridges. |
+| `ResetCommand` | Command that clears all of a player's saved positions. Set to `false` to disable. |
+| `UseBridge` | Set to `true` when using a supported inventory. |
+| `UseBridgeList` | Set to `true` to sling any weapon item without checking `weapons.lua`. |
+| `Manual.Enabled` | Players sling their held weapon with a command or keybind instead of automatically. Standalone only, it is disabled automatically on item-based frameworks. |
+| `Manual.Command` / `Manual.Keybind` | Command and default keybind for manual slinging. |
+| `UI.Enabled` | Enables the positioning editor. |
+| `UI.Command` | Command that opens the editor. |
+| `UI.SafeDistance` | Maximum distance (in metres) a weapon can be placed from its bone. |
+| `UI.Presets` | Presets shown in the editor. |
+| `AttachPoints` | Default positions per weapon group hash. |
+| `UniqueAttachPoints` | Positions for specific weapons, with optional clothing overrides. |
+
+### Presets
+
+```lua
+Presets = {
+    ['AR Preset - Back'] = {
+        Bone = 24818,
+        Offset = vector3(0.1, -0.15, 0.02),
+        Rotation = vector3(0.0, 165.0, 0.0)
+    }
+}
+```
+
+### Attach points
+
+`AttachPoints` uses the weapon **group** hash, not the weapon hash. If a weapon in `weapons.lua` isn't showing, hold it and use `/debug-weapon-group` to print its group hash, then add it here.
+
+```lua
+AttachPoints = {
+    [970310034] = {
+        Bone = 24818,
+        Offset = vector3(0.1, -0.15, 0.02),
+        Rotation = vector3(0.0, 165.0, 0.0)
+    }
+}
+```
+
+### Clothing overrides
+
+A weapon in `UniqueAttachPoints` can use a different position when a clothing drawable is worn. The key is the component ID (for example `10`), and `DrawableId` is the clothing number.
+
+```lua
+UniqueAttachPoints = {
+    [`WEAPON_BAT`] = {
+        Bone = 24818,
+        Offset = vector3(0.32, -0.15, 0.13),
+        Rotation = vector3(0.0, -90.0, 0.0),
+        Clothing = {
+            [10] = {
+                {
+                    DrawableId = 99,
+                    Bone = 24818,
+                    Offset = vector3(0.32, -0.15, 0.13),
+                    Rotation = vector3(0.0, -90.0, 0.0)
+                }
+            }
+        }
+    }
+}
+```
+
+### Data files
+
+| File | Description |
+| --- | --- |
+| `weapons.lua` | Weapons that can be slung. |
+| `components.lua` | Weapon components and variants that are carried over onto slung weapons. |
+| `data/bones.lua` | Bones shown in the editor's bone picker. |
+
+---
+
+## Positioning Weapons
+
+Open the editor with `/sling` (or your `UI.Command`) and pick a weapon.
+
+| Control | Action |
+| --- | --- |
+| Drag an arrow | Move the weapon along that axis. |
+| Drag a ring | Rotate the weapon around that axis. |
+| `W` / `E` | Switch between move and rotate. |
+| Hold `Ctrl` | Snap to 1 cm / 5°. |
+| Hold `Shift` | Precise movement. |
+| Drag empty space | Orbit the camera. |
+| Scroll | Zoom the camera. |
+| `Esc` / `Backspace` | Go back, or close the editor. |
+
+You can also type values into the position and rotation fields, or drag the X / Y / Z labels to scrub them. Press **Save** to keep the position, or **Reset** to go back to the default.
+
+---
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `/sling` | Opens the positioning editor. Configurable with `UI.Command`. |
+| `/wsling` | Slings the weapon in your hands. Only when manual mode is enabled. Configurable with `Manual.Command`. |
+| `/force-reset-sling` | Clears all of your saved positions. Configurable with `ResetCommand`. |
+| `/debug-weapon-group` | Prints the weapon group hash of the weapon you're holding. |
+
+---
 
 ## Events
 
-You can refresh the sling using the below event:
+Refresh a player's sling:
+
 ```lua
--- Client sided
+-- Client side
 TriggerEvent('scully_sling:forceRefresh')
 
--- Server sided
+-- Server side
 TriggerClientEvent('scully_sling:forceRefresh', source)
 ```
 
+---
+
 ## Exports
 
-Change notification system:
+### Client exports
+
+| Export | Description |
+| --- | --- |
+| `toggleSling(state)` | Enables or disables the local player's sling. `false` removes slung weapons until it's enabled again. |
+| `isSlingEnabled()` | Returns whether the local player's sling is enabled. |
+| `doesSlingContainWeapon(weaponHash)` | Returns whether the weapon is currently on the local player's sling. |
+| `customNotify(func)` | Replaces the notification function. |
+
+```lua
+exports.scully_sling:toggleSling(false)
+
+local enabled = exports.scully_sling:isSlingEnabled()
+local slung = exports.scully_sling:doesSlingContainWeapon(`WEAPON_CARBINERIFLE`)
+```
+
+#### `customNotify`
+
 ```lua
 exports.scully_sling:customNotify(function(type, text)
     local color = type == 'error' and '~r~' or (type == 'success' and '~g~' or '~w~')
@@ -51,3 +242,21 @@ exports.scully_sling:customNotify(function(type, text)
     EndTextCommandThefeedPostTicker(true, true)
 end)
 ```
+
+---
+
+## Locales
+
+Locales are in `locales/`. The top-level strings are notifications and the `ui` table holds every string shown in the editor. Copy `en.lua`, translate it and set `Locale` in `config.lua` to the file name.
+
+---
+
+## Showcase
+
+https://youtu.be/qbWv_S3-acI
+
+---
+
+## Support
+
+For support, updates and community discussion, join the Scully's Development community: https://discord.gg/scully
