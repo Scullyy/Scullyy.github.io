@@ -1,87 +1,362 @@
 # Holster
 
-Add some realism to your servers gunplay!
-
-## Features
-
-- Holster animation, click [here](https://i.gyazo.com/dc74ad31e7fef9fd63946c2ec40c96f7.gif) for a preview.
-
-- Config option to enable a gangster animation alongside the original, click [here](https://i.gyazo.com/d619a70e7426a94779783f99c370ef09.gif) for a preview.
-
-- Config option to decide if you want to allow players to move while pulling out a weapon.
-
-- Config option to enable persistent flashlights and disable auto reloading.
-
-- Config option to visually remove the weapon from your holster when you pull out any pistol and return it when you put it back.
-
-- Config option to require a bag to pull out certain weapons, click [here](https://i.gyazo.com/b1d8cdb16f3a880c8d228ecb7344ae38.gif) for a preview.
-
-- Config option to require a trunk to pull out certain weapons, click [here](https://i.gyazo.com/db19d3a44bdd751155f2622dfe119485.gif) and [here](https://i.gyazo.com/0c84f73d69ee63dbbe002eee75cc97d0.gif) for previews.
-
-- Config option to blacklist certain weapons from being used by players.
-
-- Config option to enable a command to allow players to choose their holster animation.
-
-- Config option to enable a reaching feature where you put your hand on your holster.
-
-- Config option to disable animations being used on certain weapons.
-
-- Compatible with our [weapon sling](https://forum.cfx.re/t/paid-scully-weapon-sling-v3-synced-with-attachments-tints-and-variants/4842437/61).
-
-- Ability to visually holster tasers, batons and flashlights on supported belts.
+Add some realism to your server's gunplay. Weapons are drawn and put away with animations, holsters and duty belts change on your character as you use them, and certain weapons can require a trunk, bag or location.
 
 Click [here](https://scullys-development.tebex.io/package/5090377) to purchase the escrowed version or [here](https://scullys-development.tebex.io/package/5100075) to purchase the source.
 
-## Installation Instructions
+---
 
-- Download the resource from [here](https://portal.cfx.re/assets/granted-assets).
+## Table of Contents
 
-- Unzip the resource, I personally use [7-Zip](https://www.7-zip.org/).
+1. [Features](#features)
+2. [Installation](#installation)
+3. [Configuration](#configuration)
+4. [Clothing Collections](#clothing-collections)
+5. [Animations](#animations)
+6. [Permissions](#permissions)
+7. [Commands](#commands)
+8. [Exports](#exports)
+9. [Locales](#locales)
+10. [Showcase](#showcase)
+11. [Support](#support)
 
-- Drag the resource into your `resources` folder.
+---
 
-- Add `ensure scully_holster` to your `server.cfg` file.
+## Features
 
-## Permissions (Optional)
+### Animations
 
-If you have the permission system enabled then follow one of the below methods if you have UseAcePerm set to true.
+- Holster and gangster animations for drawing and putting away weapons.
+- Fully configurable animation styles with custom animations, timings, sounds and cooldowns.
+- Styles per weapon group, with overrides for specific weapons.
+- Optional command so players can pick their own style.
+- Reaching animation where you rest your hand on your holster.
+- Optionally block shooting, aiming and melee while an animation is playing.
+- Disable animations for specific weapons.
 
-### Server.cfg method:
+### Clothing
+
+- Holsters change from full to empty when you draw a pistol and back when you put it away.
+- Tasers, batons and flashlights are removed from duty belts and vests while they're in your hand.
+- Supports clothing collections, so clothing numbers don't change after GTA updates or when you add more addon clothing.
+- Comes configured for the ThinLineSanctuary 6360 holsters, duty belts and Guardian LBV.
+- Configured per ped model, so addon peds are supported.
+- Updates when you change clothes, not only when you change weapon.
+
+### Requirements
+
+- Require a trunk to pull out certain weapons.
+- Require a bag to pull out certain weapons.
+- Allow certain weapons only in specific zones.
+
+### Misc
+
+- Holster sounds, with custom sounds per weapon.
+- Blacklist weapons from being used.
+- Persistent flashlights and an option to disable auto reloading.
+- Permission to use the holster animation without wearing a holster, using ace or your own check (such as a framework job).
+- Compatible with `scully_sling`.
+
+---
+
+## Installation
+
+1. Download the resource from your [FiveM Asset Grants](https://portal.cfx.re/assets/granted-assets).
+2. Extract `scully_holster` into your server's `resources` folder.
+3. Start the resource:
+
+   ```cfg
+   ensure scully_holster
+   ```
+
+4. If you use a framework, set `LoadedEvent` in `config.lua` to your framework's player loaded event.
+5. If you use `ox_inventory`, disable its weapon animations so they don't play twice:
+
+   ```cfg
+   setr inventory:weaponanims 0
+   ```
+
+6. Restart the server.
+
+---
+
+## Configuration
+
+General options are in `config.lua`, animations are in `animations.lua`.
+
+| Option | Description |
+| --- | --- |
+| `Locale` | Locale file to load from `locales/`. |
+| `LoadedEvent` | Event that starts the holster when a player loads in. Set it to your framework's load event. |
+| `DebugCommand` | Command that prints the clothing you're wearing to the F8 console. Set to `''` to disable. |
+| `TickRate` | How often (in ms) the script checks if you changed weapon. |
+| `MovementFlag` | Animation flag used by animations that don't set their own. `49` lets players move, `30` doesn't. |
+| `EnableVehicleAnim` | Play animations inside vehicles. |
+| `BlockCombatDuringAnim` | Stop players shooting, aiming or meleeing during an animation. |
+| `Permission` | Lets certain players use the holster animation without wearing a holster. See [Permissions](#permissions). |
+| `EnableBetterFlashlight` | Keep weapon flashlights on when you stop aiming. |
+| `EnableAutoReload` | Allow weapons to reload automatically. |
+| `Sounds` | Holster sounds, with custom sounds per weapon. |
+| `Holsters` | Holsters that change between full and empty, per ped model. |
+| `DynamicAssets` | Duty belts and vests that change when a tool is in your hand, per ped model. |
+| `BypassWeapons` | Weapons that don't use any animation. Scenario props count as weapons, so add them here. |
+| `Requirements` | Weapons that need a trunk, bag or zone to pull out. |
+| `Bags` | Bags that count for the bag requirement, per ped model. |
+| `Throwables` | Throwables that can be quick thrown by holding `G`. |
+| `EnableBlacklist` / `Blacklisted` | Weapons players aren't allowed to use. |
+| `UseCustomNotifications` / `CustomNotification` | Use your own notification system. |
+
+### Holsters
+
+Each entry needs a full (`Main`) and empty version of the holster.
+
+```lua
+Holsters = {
+    Enabled = true,
+    Models = {
+        [`mp_m_freemode_01`] = {
+            {Component = 7, Collection = 'mp_m_tls_6360holsters', Main = 1, Empty = 0},
+            {Component = 7, Main = 222, Empty = 221} -- Without a collection.
+        }
+    }
+}
+```
+
+### Dynamic assets
+
+`Tools` sets which weapons count as a tool and the name used for them. Each entry has the `Main` version with everything on it, and the version to use while each tool is out. If the tool version has different textures, give it a `Textures` table where the left side is the `Main` texture and the right side is the texture to use.
+
+```lua
+DynamicAssets = {
+    Enable = true,
+    Tools = {
+        [`WEAPON_STUNGUN`] = 'Taser',
+        [`WEAPON_NIGHTSTICK`] = 'Baton',
+        [`WEAPON_FLASHLIGHT`] = 'Flashlight'
+    },
+    Models = {
+        [`mp_m_freemode_01`] = {
+            {
+                Component = 8,
+                Collection = 'mp_m_tls_aedutybelt',
+                Main = 0,
+                Taser = {Drawable = 1, Textures = {[0] = 0, [1] = 0}},
+                Baton = 2,
+                Flashlight = 3
+            }
+        }
+    }
+}
+```
+
+### Trunk, bag and zone requirements
+
+Being inside one of a weapon's zones always allows it. Otherwise the player needs a bag from `Bags` or to be at the trunk of a vehicle.
+
+```lua
+Requirements = {
+    Enabled = true,
+    Zones = {
+        ['lspd'] = {
+            Location = vec3(440.46, -975.71, 30.68),
+            Radius = 30.0
+        }
+    },
+    Weapons = {
+        [`WEAPON_CARBINERIFLE`] = {
+            Trunk = true,
+            Bag = false,
+            Zones = {'lspd'}
+        }
+    }
+}
+```
+
+### Bags
+
+```lua
+Bags = {
+    [`mp_m_freemode_01`] = {
+        {Component = 5, Drawables = {44, 45}},
+        {Component = 5, Collection = 'my_bag_pack', Drawables = {0, 1, 2}}
+    }
+}
+```
+
+---
+
+## Clothing Collections
+
+Holsters, bags and dynamic assets can use clothing collections. A collection is the clothing pack a drawable belongs to, and the numbers used with it are the position inside that pack. Unlike regular drawable numbers, these never change when GTA updates or when you add more addon clothing.
+
+| Field | Description |
+| --- | --- |
+| `Component` | The [clothing slot](https://docs.fivem.net/natives/?_0x67F3780DD425D4FC). |
+| `Collection` | The collection name. This is the `<dlcName>` inside the clothing pack's `.meta` file. Leave it out to use regular drawable numbers. |
+
+The easiest way to get the numbers is to wear the clothing in game and use `/holsterdebug`. It prints the collection and number of everything you're wearing to the F8 console:
+
+```
+Component = 7 (Accessory) | Collection = 'mp_m_tls_6360holsters' | Number = 1 | Texture = 0 | Drawable = 222
+```
+
+Use the `Collection` and `Number` in the config. If a collection in the config can't be found, a warning is printed to the F8 console.
+
+---
+
+## Animations
+
+Animations are set up in `animations.lua` as styles. Each style has a `Draw` animation for pulling a weapon out and a `Holster` animation for putting it away.
+
+| Option | Description |
+| --- | --- |
+| `Dict` / `Clip` | The animation to play. |
+| `BlendIn` / `BlendOut` | How fast the animation blends in and out. |
+| `Duration` | How long the animation plays for in ms. `-1` plays until `Length`. |
+| `Flag` | The animation flag. Defaults to `MovementFlag`. |
+| `Length` | How long the player is locked before they can switch weapon again. |
+| `ShowAt` | (Draw) When the weapon appears in the player's hand. |
+| `HideAt` | (Holster) When the weapon disappears from the player's hand. |
+| `ClothingAt` | When the holster changes to empty or full. |
+| `SoundAt` | When the holster sound plays. |
+| `Cooldown` | Extra time after the animation before the player can switch weapon again. |
+
+A style can also set `RequireHolster` (only used when wearing a holster or with permission), `Sound`, `SwapClothing` and `Trunk`. Instead of a table, `Draw` or `Holster` can be the name of another style to reuse its animation.
+
+| Option | Description |
+| --- | --- |
+| `Styles` | Every style. `holster`, `gangster`, `bag` and `trunk` are included. |
+| `Groups` | The style used per [weapon group](https://docs.fivem.net/natives/?_0xC3287EE3050FB74C). |
+| `Weapons` | The style used for a specific weapon. Takes priority over everything else. |
+| `Default` | The style used for anything not listed. |
+| `Fallback` | The style used when a style needs a holster the player isn't wearing. |
+| `Switch` | Lets players pick their style with a command. |
+| `Reach` | The reaching animation and its keybind. |
+
+### Per weapon animations
+
+```lua
+Weapons = {
+    [`WEAPON_SWITCHBLADE`] = {
+        Draw = {
+            Dict = 'anim@melee@switchblade@holster',
+            Clip = 'unholster',
+            Length = 500,
+            ShowAt = 200
+        },
+        Holster = {
+            Dict = 'anim@melee@switchblade@holster',
+            Clip = 'holster',
+            Length = 700,
+            HideAt = 500
+        }
+    },
+    [`WEAPON_KNIFE`] = 'gangster'
+}
+```
+
+---
+
+## Permissions
+
+Set `Permission.Enabled = true` to let certain players use the holster animation without wearing a holster.
+
+### Ace
+
+Uses the `holster` ace by default (`Permission.Ace`).
 
 server.cfg
-```
+```cfg
 add_ace group.holster holster allow
 
 add_principal identifier.discord:530698981920079882 group.holster # Replace identifier with your own.
 ```
 
-### scully_perms method:
+If you use `scully_perms`, add the ace to your `server.cfg` and the permission to `scully_perms/config.lua`:
 
-server.cfg
-```
-add_ace group.holster holster allow
-```
-
-scully_perms/config.lua
 ```lua
-Config = {
-    Debug = false,
-    Guild = '', -- Your discord guild ID. (Tutorial: https://github-wiki-see.page/m/manix84/discord_gmod_addon_v2/wiki/Finding-your-Guild-ID-%28Server-ID%29)
-    Token = '', -- Your discord bot token from the discord developer portal. (Tutorial: https://www.writebots.com/discord-bot-token/)
-    Permissions = { -- Your permissions list, can be used as a string or table.
-        ['holster'] = {'roleid', 'roleid2', 'roleid3'} -- Multiple roles example.
-    }
+Permissions = {
+    ['holster'] = {'roleid', 'roleid2', 'roleid3'}
 }
 ```
 
+Permissions are rechecked every 30 seconds, so players don't need to reconnect when they change.
+
+### Custom check
+
+Set `Permission.Custom` to a client side function to use your own check instead, for example a framework job:
+
+```lua
+Permission = {
+    Enabled = true,
+    Ace = 'holster',
+    Custom = function()
+        local playerData = exports['qb-core']:GetPlayerData()
+
+        return playerData.job.name == 'police'
+    end
+}
+```
+
+---
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `/holsterdebug` | Prints the collection and number of everything you're wearing to the F8 console. Configurable with `DebugCommand`. |
+| `/command 1` | Picks your animation style, only when `Switch.Command` is set. The number is the position in `Switch.Styles`. |
+| `G` (hold) | Reaching animation while unarmed. Configurable with `Reach.Keybind` and in your FiveM keybind settings. |
+
+---
+
 ## Exports
 
-Change weapon without doing the holster animation:
+### Client exports
+
+| Export | Description |
+| --- | --- |
+| `updateWeapon(weaponHash)` | Changes weapon without an animation. |
+| `disableHolster(state)` | Disables holster animations. Set to `false` to enable them again. |
+| `isBusy()` | Returns whether an animation is playing. |
+| `refreshClothing()` | Updates the holster and dynamic assets to match the weapon in hand, for use after changing clothes from another resource. |
+| `customNotify(func)` | Replaces the notification function. |
+
 ```lua
-exports.scully_holster:updateWeapon(hash)
+exports.scully_holster:updateWeapon(`WEAPON_UNARMED`)
+exports.scully_holster:disableHolster(true)
+
+local busy = exports.scully_holster:isBusy()
+
+exports.scully_holster:refreshClothing()
 ```
 
-Disable holster animations:
+#### `customNotify`
+
 ```lua
-exports.scully_holster:disableHolster(true) -- Set to false to re-enable them
+exports.scully_holster:customNotify(function(type, text)
+    local color = type == 'error' and '~r~' or (type == 'success' and '~g~' or '~w~')
+
+    BeginTextCommandThefeedPost('STRING')
+    AddTextComponentSubstringPlayerName(('%s%s'):format(color, text))
+    EndTextCommandThefeedPostTicker(true, true)
+end)
 ```
+
+---
+
+## Locales
+
+Locales are in `locales/`. Copy `en.lua`, translate it and set `Locale` in `config.lua` to the file name.
+
+---
+
+## Showcase
+
+[Watch on YouTube](https://youtu.be/mTIUXr1nbKs)
+
+---
+
+## Support
+
+For support, updates and community discussion, join the Scully's Development community: https://discord.gg/scully
